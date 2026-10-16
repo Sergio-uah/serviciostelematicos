@@ -108,7 +108,6 @@
             const max = parseFloat(tempMax.value);
             const min = parseFloat(tempMin.value);
 
-            // Validación combinada HTML5 + JavaScript
             if (max < min) {
                 tempMax.setCustomValidity("La temperatura máxima no puede ser menor que la mínima.");
                 outputDif.value = "Error: Rango inválido";
