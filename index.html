@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Room Project - Universidad de Alcalá</title>
+
+    <link rel="stylesheet" href="./css/iroom.css">
+</head>
+<body>
+
+    <header>
+        <h1>Smart Room Project</h1>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a> | 
+        <a href="config.html">Configuración</a> | 
+        <a href="minombre.html">Nombre</a>
+    </nav>
+
+    <main>
+
+        <aside id="info-bienvenida">
+            <p>Hola [valor de fname]: Bienvenido a Smart Room.</p>
+        </aside>
+
+        <section id="datos-habitacion">
+            <h2>Datos de la Habitación</h2>
+            <!-- Los datos de la habitación deben estar contenidos en una lista -->
+            <ul>
+                <li><strong>Código:</strong> Lab-203</li>
+                <li><strong>Planta:</strong> Segunda Planta</li>
+                <li><strong>Capacidad:</strong> 15 personas</li>
+                <li>
+                    <!-- Enlace a Google Maps que se abre en una nueva pestaña -->
+                    <strong>Localización:</strong> 
+                    <a href="https://google.com" target="_blank" rel="noopener noreferrer">Ver en Google Maps</a>
+                </li>
+            </ul>
+            <!-- Imagen representativa al final de la sección con atributo alt descriptivo -->
+            <img src="./images/habitacion.jpg" alt="Vista general de la habitación Smart Room con sensores de laboratorio">
+        </section>
+
+        <section id="datos-sensores">
+            <h2>Datos de los Sensores</h2>
+            <p>Aquí se mostrarán las lecturas de los sensores seleccionados en la configuración.</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Universidad de Alcalá</p>
+    </footer>
+
+</body>
+</html>
+
