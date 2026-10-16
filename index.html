@@ -52,6 +52,21 @@
     <footer>
         <p>Universidad de Alcalá</p>
     </footer>
+    
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const infoBienvenida = document.querySelector('#info-bienvenida p');
+            const fname = localStorage.getItem('fname');
+
+            if (fname) {
+                // Si el nombre existe en LocalStorage, actualizamos el texto
+                infoBienvenida.innerHTML = `Hola <strong>${fname}</strong>: Bienvenido a Smart Room.`;
+            } else {
+                // Si no existe, dejamos un texto genérico amigable
+                infoBienvenida.innerHTML = `Hola <strong>Invitado</strong>: Bienvenido a Smart Room.`;
+            }
+        });
+    </script>
 
 </body>
 </html>

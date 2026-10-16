@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar Nombre - Smart Room</title>
+    <link rel="stylesheet" href="./css/iroom.css">
+</head>
+<body>
+
+    <header>
+        <h1>Smart Room Project</h1>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a> | 
+        <a href="config.html">Configuración</a> | 
+        <a href="minombre.html">Nombre</a>
+    </nav>
+
+    <main>
+        <section id="seccion-nombre">
+            <h2>Introduce tu Nombre</h2>
+            
+            <form id="form-nombre">
+                <label for="input-name">Nombre de usuario:</label>
+                <input type="text" id="input-name" placeholder="Escribe tu nombre aquí" required>
+                
+                <div class="centrar-boton">
+                    <button type="submit">Guardar Nombre</button>
+                </div>
+            </form>
+            
+            <p id="mensaje-confirmacion" style="color: green; font-weight: bold; margin-top: 15px;"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>Universidad de Alcalá</p>
+        <p><a href="index.html">Volver a la página principal</a></p>
+    </footer>
+
+    <script>
+        const formNombre = document.getElementById('form-nombre');
+        const inputName = document.getElementById('input-name');
+        const mensajeConfirmacion = document.getElementById('mensaje-confirmacion');
+
+        // Al cargar la página, si ya existe un nombre guardado, lo mostramos en el input
+        window.addEventListener('DOMContentLoaded', () => {
+            const nombreGuardado = localStorage.getItem('fname');
+            if (nombreGuardado) {
+                inputName.value = nombreGuardado;
+            }
+        });
+
+        // Evento al enviar el formulario
+        formNombre.addEventListener('submit', (e) => {
+            e.preventDefault(); // Evita que la página se recargue
+            
+            const nombre = inputName.value.trim();
+            
+            // Guardamos el nombre en la variable local fname que exige el guion
+            localStorage.setItem('fname', nombre);
+            
+            // Mostrar mensaje de éxito al usuario
+            mensajeConfirmacion.textContent = `¡Nombre "${nombre}" guardado correctamente!`;
+            
+            // Redirigir a la página principal después de 1.5 segundos
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
+
