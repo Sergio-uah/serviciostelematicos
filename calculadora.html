@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Temperaturas - Smart Room</title>
+    <link rel="stylesheet" href="./css/iroom.css">
+    <style>
+    .calculadora {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        max-width: 380px;
+        margin: 20px auto;
+    }
+    .pantalla-calc {
+        width: 100%;
+        height: 55px;
+        background-color: #1f2937 !important; 
+        color: #ffffff ;           
+        font-size: 1.8rem;
+        font-weight: bold;
+        text-align: right;
+        padding: 10px 15px;
+        border: 2px solid #374151;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        box-sizing: border-box;
+    }
+    .pantalla-unidad {
+        font-size: 0.95rem;
+        color: #d97706;
+        text-align: right;
+        margin-bottom: 6px;
+        font-weight: bold;
+    }
+    .grid-botones {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+    .btn-calc {
+        padding: 15px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border: none;
+        background-color: #e5e7eb;
+        color: #1f2937;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .btn-calc:hover { background-color: #d1d5db; }
+    .btn-op { background-color: #f59e0b; color: white; }
+    .btn-op:hover { background-color: #d97706; }
+    .btn-escala { background-color: #2563eb; color: white; }
+    .btn-escala:hover { background-color: #1d4ed8; }
+</style>
+</head>
+<body>
+
+    <header>
+        <h1>Smart Room Project</h1>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a> | 
+        <a href="config.html">Configuración</a> | 
+        <a href="minombre.html">Nombre</a> | 
+        <a href="calculadora.html">Calculadora</a>
+    </nav>
+
+    <main style="justify-content: center;">
+        <div class="calculadora">
+            <h2>Calculadora de Temperatura</h2>
+            <div class="pantalla-unidad" id="unidad-actual">Unidad: Celsius (°C)</div>
+            <input type="text" class="pantalla-calc" id="pantalla" value="0" readonly>
+
+            <div class="grid-botones">
+                <button class="btn-calc btn-escala" onclick="cambiarEscala('C')">°C</button>
+                <button class="btn-calc btn-escala" onclick="cambiarEscala('K')">K</button>
+                <button class="btn-calc btn-escala" onclick="cambiarEscala('F')">°F</button>
+                <button class="btn-calc btn-op" onclick="limpiar()">C</button>
+
+                <button class="btn-calc" onclick="addNum('7')">7</button>
+                <button class="btn-calc" onclick="addNum('8')">8</button>
+                <button class="btn-calc" onclick="addNum('9')">9</button>
+                <button class="btn-calc btn-op" onclick="setOp('/')">/</button>
+
+                <button class="btn-calc" onclick="addNum('4')">4</button>
+                <button class="btn-calc" onclick="addNum('5')">5</button>
+                <button class="btn-calc" onclick="addNum('6')">6</button>
+                <button class="btn-calc btn-op" onclick="setOp('*')">*</button>
+
+                <button class="btn-calc" onclick="addNum('1')">1</button>
+                <button class="btn-calc" onclick="addNum('2')">2</button>
+                <button class="btn-calc" onclick="addNum('3')">3</button>
+                <button class="btn-calc btn-op" onclick="setOp('-')">-</button>
+
+                <button class="btn-calc" onclick="addNum('0')">0</button>
+                <button class="btn-calc" onclick="addNum('.')">.</button>
+                <button class="btn-calc btn-op" onclick="calcular()">=</button>
+                <button class="btn-calc btn-op" onclick="setOp('+')">+</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Universidad de Alcalá</p>
+        <p><a href="index.html">Volver a la página principal</a></p>
+    </footer>
+
+    <script>
+        let pantalla = document.getElementById('pantalla');
+        let unidadLbl = document.getElementById('unidad-actual');
+        
+        let valorPrevio = '';
+        let operacion = null;
+        let nuevaEntrada = true;
+        let escalaActual = 'C'; // 'C', 'K', 'F'
+
+        function addNum(num) {
+            if (nuevaEntrada) {
+                pantalla.value = num === '.' ? '0.' : num;
+                nuevaEntrada = false;
+            } else {
+                if (num === '.' && pantalla.value.includes('.')) return;
+                pantalla.value += num;
+            }
+        }
+
+        function setOp(op) {
+            valorPrevio = pantalla.value;
+            operacion = op;
+            nuevaEntrada = true;
+        }
+
+        function calcular() {
+            if (!operacion || nuevaEntrada) return;
+            let a = parseFloat(valorPrevio);
+            let b = parseFloat(pantalla.value);
+            let res = 0;
+
+            switch (operacion) {
+                case '+': res = a + b; break;
+                case '-': res = a - b; break;
+                case '*': res = a * b; break;
+                case '/': res = b !== 0 ? a / b : 'Error'; break;
+            }
+
+            pantalla.value = typeof res === 'number' ? Number(res.toFixed(4)) : res;
+            operacion = null;
+            nuevaEntrada = true;
+        }
+
+        function limpiar() {
+            pantalla.value = '0';
+            valorPrevio = '';
+            operacion = null;
+            nuevaEntrada = true;
+        }
+
+        function cambiarEscala(nuevaEscala) {
+            if (escalaActual === nuevaEscala) return;
+            let val = parseFloat(pantalla.value);
+
+            if (!isNaN(val)) {
+                // Convertir valor a Celsius como puente genérico
+                let celsius = val;
+                if (escalaActual === 'K') celsius = val - 273.15;
+                if (escalaActual === 'F') celsius = (val - 32) * 5 / 9;
+
+                // Convertir de Celsius a la escala final
+                let resultado = celsius;
+                if (nuevaEscala === 'K') resultado = celsius + 273.15;
+                if (nuevaEscala === 'F') resultado = (celsius * 9 / 5) + 32;
+
+                pantalla.value = Number(resultado.toFixed(2));
+            }
+
+            escalaActual = nuevaEscala;
+            unidadLbl.textContent = `Unidad: ${nuevaEscala === 'C' ? 'Celsius (°C)' : nuevaEscala === 'K' ? 'Kelvin (K)' : 'Fahrenheit (°F)'}`;
+        }
+    </script>
+</body>
+</html>

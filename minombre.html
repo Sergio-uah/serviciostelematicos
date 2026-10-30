@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configurar Nombre - Smart Room</title>
+    <title>Configurar Nombre y Email - Smart Room</title>
     <link rel="stylesheet" href="./css/iroom.css">
 </head>
 <body>
@@ -15,23 +15,32 @@
     <nav>
         <a href="index.html">Inicio</a> | 
         <a href="config.html">Configuración</a> | 
-        <a href="minombre.html">Nombre</a>
+        <a href="minombre.html">Nombre</a> | 
+        <a href="calculadora.html">Calculadora</a>
     </nav>
 
     <main>
         <section id="seccion-nombre">
-            <h2>Introduce tu Nombre</h2>
+            <h2>Introduce tus Datos</h2>
             
             <form id="form-nombre">
                 <label for="input-name">Nombre de usuario:</label>
                 <input type="text" id="input-name" placeholder="Escribe tu nombre aquí" required>
+
+                <label for="input-email">Correo Electrónico:</label>
+                <input type="text" id="input-email" placeholder="usuario@dominio.com">
                 
+                <div class="centrar-boton" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button type="button" id="btn-validar-cadena">Validar Email (Cadenas)</button>
+                    <button type="button" id="btn-validar-regex">Validar Email (RegEx)</button>
+                </div>
+
                 <div class="centrar-boton">
-                    <button type="submit">Guardar Nombre</button>
+                    <button type="submit">Guardar Datos</button>
                 </div>
             </form>
             
-            <p id="mensaje-confirmacion" style="color: green; font-weight: bold; margin-top: 15px;"></p>
+            <p id="mensaje-confirmacion" style="font-weight: bold; margin-top: 15px; text-align: center;"></p>
         </section>
     </main>
 
@@ -43,29 +52,86 @@
     <script>
         const formNombre = document.getElementById('form-nombre');
         const inputName = document.getElementById('input-name');
+        const inputEmail = document.getElementById('input-email');
         const mensajeConfirmacion = document.getElementById('mensaje-confirmacion');
 
-        // Al cargar la página, si ya existe un nombre guardado, lo mostramos en el input
         window.addEventListener('DOMContentLoaded', () => {
             const nombreGuardado = localStorage.getItem('fname');
-            if (nombreGuardado) {
-                inputName.value = nombreGuardado;
+            if (nombreGuardado) inputName.value = nombreGuardado;
+            
+            const emailGuardado = localStorage.getItem('femail');
+            if (emailGuardado) inputEmail.value = emailGuardado;
+        });
+
+        // 1. VALIDACIÓN MEDIANTE OPERACIONES DE CADENAS (Sin RegEx)
+        function validarEmailCadena(email) {
+            email = email.trim();
+            if (!email) return false;
+
+            const partesArroba = email.split('@');
+            if (partesArroba.length !== 2) return false; // Debe tener un único '@'
+
+            const usuario = partesArroba[0];
+            const dominio = partesArroba[1];
+
+            if (usuario.length === 0 || dominio.length === 0) return false;
+            if (usuario.includes(' ')) return false;
+
+            const partesDominio = dominio.split('.');
+            if (partesDominio.length < 2) return false; // Al menos un punto para el TLD
+
+            for (let parte of partesDominio) {
+                if (parte.length === 0) return false; // Evita dominios como ..es o .com
+            }
+
+            return true;
+        }
+
+        // 2. VALIDACIÓN MEDIANTE EXPRESIÓN REGULAR (RegEx)
+        function validarEmailRegex(email) {
+            const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return regex.test(email.trim());
+        }
+
+        document.getElementById('btn-validar-cadena').addEventListener('click', () => {
+            const email = inputEmail.value;
+            if (validarEmailCadena(email)) {
+                mensajeConfirmacion.textContent = 'Email VÁLIDO (Comprobación por cadenas)';
+                mensajeConfirmacion.style.color = 'green';
+            } else {
+                mensajeConfirmacion.textContent = 'Email INVÁLIDO (Comprobación por cadenas)';
+                mensajeConfirmacion.style.color = 'red';
             }
         });
 
-        // Evento al enviar el formulario
+        document.getElementById('btn-validar-regex').addEventListener('click', () => {
+            const email = inputEmail.value;
+            if (validarEmailRegex(email)) {
+                mensajeConfirmacion.textContent = 'Email VÁLIDO (Comprobación por RegEx)';
+                mensajeConfirmacion.style.color = 'green';
+            } else {
+                mensajeConfirmacion.textContent = 'Email INVÁLIDO (Comprobación por RegEx)';
+                mensajeConfirmacion.style.color = 'red';
+            }
+        });
+
         formNombre.addEventListener('submit', (e) => {
-            e.preventDefault(); // Evita que la página se recargue
-            
+            e.preventDefault();
             const nombre = inputName.value.trim();
-            
-            // Guardamos el nombre en la variable local fname que exige el guion
+            const email = inputEmail.value.trim();
+
+            if (!validarEmailRegex(email)) {
+                mensajeConfirmacion.textContent = 'Corrige el correo electrónico antes de guardar.';
+                mensajeConfirmacion.style.color = 'red';
+                return;
+            }
+
             localStorage.setItem('fname', nombre);
-            
-            // Mostrar mensaje de éxito al usuario
-            mensajeConfirmacion.textContent = `¡Nombre "${nombre}" guardado correctamente!`;
-            
-            // Redirigir a la página principal después de 1.5 segundos
+            localStorage.setItem('femail', email);
+
+            mensajeConfirmacion.textContent = `¡Datos de "${nombre}" guardados correctamente!`;
+            mensajeConfirmacion.style.color = 'green';
+
             setTimeout(() => {
                 window.location.href = 'index.html';
             }, 1500);
