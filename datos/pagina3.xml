@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<estaciones>
+    <estacion>
+        <ciudad>Málaga</ciudad>
+        <temperatura>29</temperatura>
+        <humedad>55</humedad>
+        <ruido>140</ruido>
+        <luz>230</luz>
+        <color>FFAA00</color>
+    </estacion>
+    <estacion>
+        <ciudad>Murcia</ciudad>
+        <temperatura>33</temperatura>
+        <humedad>38</humedad>
+        <ruido>120</ruido>
+        <luz>245</luz>
+        <color>FF5500</color>
+    </estacion>
+    <estacion>
+        <ciudad>Oviedo</ciudad>
+        <temperatura>17</temperatura>
+        <humedad>78</humedad>
+        <ruido>95</ruido>
+        <luz>110</luz>
+        <color>0088FF</color>
+    </estacion>
+    <estacion>
+        <ciudad>Palencia</ciudad>
+        <temperatura>19</temperatura>
+        <humedad>45</humedad>
+        <ruido>80</ruido>
+        <luz>160</luz>
+        <color>22CC44</color>
+    </estacion>
+    <estacion>
+        <ciudad>Pamplona</ciudad>
+        <temperatura>20</temperatura>
+        <humedad>60</humedad>
+        <ruido>110</ruido>
+        <luz>150</luz>
+        <color>8800FF</color>
+    </estacion>
+</estaciones>

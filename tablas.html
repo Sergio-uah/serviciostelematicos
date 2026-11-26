@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estaciones Meteorológicas - Smart Room Project</title>
+    <link rel="stylesheet" href="./css/iroom.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        .contenedor-tablas {
+            width: 100%;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .pagina-tabla { display: none; overflow-x: auto; }
+        .paginacion {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .enlace-pagina {
+            padding: 8px 16px;
+            background-color: #e5e7eb;
+            color: #1f2937;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .enlace-pagina:hover, .enlace-pagina.activa {
+            background-color: #d97706;
+            color: #ffffff;
+        }
+        #histograma {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #9ca3af;
+            border-radius: 8px;
+            background-color: #f9fafb;
+        }
+        #histograma-titulo {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .fila-histograma {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 15px;
+        }
+        .etiqueta-ciudad { width: 140px; font-weight: 600; color: #374151; flex-shrink: 0; }
+        .contenedor-barra {
+            flex: 1;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+        }
+        .barra-valor {
+            height: 100%;
+            background-color: #93b5d6;
+            border: 1px solid #4b5563;
+            border-radius: 4px;
+            transition: width 0.5s ease-out;
+        }
+        .texto-valor { margin-left: 10px; font-weight: bold; font-size: 0.9rem; color: #1f2937; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Smart Room Project</h1>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a> | 
+        <a href="config.html">Configuración</a> | 
+        <a href="minombre.html">Nombre</a> | 
+        <a href="calculadora.html">Calculadora</a> | 
+        <a href="galeria.html">Galería</a> | 
+        <a href="tablas.html">Estaciones</a>
+    </nav>
+
+    <main>
+        <section class="contenedor-tablas">
+            <h2>Listado de Estaciones Meteorológicas</h2>
+
+            <div id="pagina-1" class="pagina-tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ciudad</th>
+                            <th>Temperatura (°C)</th>
+                            <th>Humedad (%)</th>
+                            <th>Ruido</th>
+                            <th>Nivel de luz</th>
+                            <th>Color de Iluminación</th>
+                        </tr>
+                        <tr class="fila-checkbox">
+                            <td><strong>Mostrar histograma</strong></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="1" data-nombre="Temperatura (°C)" data-max="45"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="2" data-nombre="Humedad (%)" data-max="100"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="3" data-nombre="Ruido (dB)" data-max="250"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="4" data-nombre="Nivel de luz (lx)" data-max="255"></td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Alcalá de H.</td><td>25</td><td>48</td><td>150</td><td>120</td><td>000000</td></tr>
+                        <tr><td>Alicante</td><td>30</td><td>69</td><td>180</td><td>211</td><td>FF0000</td></tr>
+                        <tr><td>Badajoz</td><td>35</td><td>30</td><td>50</td><td>150</td><td>00FF00</td></tr>
+                        <tr><td>Burgos</td><td>18</td><td>42</td><td>211</td><td>180</td><td>0000FF</td></tr>
+                        <tr><td>Córdoba</td><td>35</td><td>41</td><td>150</td><td>50</td><td>FFFFFF</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="pagina-2" class="pagina-tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ciudad</th>
+                            <th>Temperatura (°C)</th>
+                            <th>Humedad (%)</th>
+                            <th>Ruido</th>
+                            <th>Nivel de luz</th>
+                            <th>Color de Iluminación</th>
+                        </tr>
+                        <tr class="fila-checkbox">
+                            <td><strong>Mostrar histograma</strong></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="1" data-nombre="Temperatura (°C)" data-max="45"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="2" data-nombre="Humedad (%)" data-max="100"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="3" data-nombre="Ruido (dB)" data-max="250"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="4" data-nombre="Nivel de luz (lx)" data-max="255"></td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Cuenca</td><td>21</td><td>44</td><td>95</td><td>175</td><td>112233</td></tr>
+                        <tr><td>Girona</td><td>24</td><td>65</td><td>135</td><td>190</td><td>445566</td></tr>
+                        <tr><td>Granada</td><td>31</td><td>35</td><td>160</td><td>220</td><td>778899</td></tr>
+                        <tr><td>Huelva</td><td>29</td><td>58</td><td>145</td><td>215</td><td>AABBCC</td></tr>
+                        <tr><td>León</td><td>16</td><td>52</td><td>110</td><td>140</td><td>DDEEFF</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="pagina-3" class="pagina-tabla"></div>
+            <div id="pagina-4" class="pagina-tabla"></div>
+
+            <div class="paginacion">
+                <a class="enlace-pagina activa" data-pag="1">Página 1</a>
+                <a class="enlace-pagina" data-pag="2">Página 2</a>
+                <a class="enlace-pagina" data-pag="3">Página 3</a>
+                <a class="enlace-pagina" data-pag="4">Página 4</a>
+            </div>
+
+            <div id="histograma">
+                <div id="histograma-titulo"></div>
+                <div id="histograma-cuerpo"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Universidad de Alcalá</p>
+    </footer>
+
+    <script>
+        let paginaActual = 1;
+        let xmlCargado = false;
+        let jsonCargado = false;
+
+        function generarTablaHTML(filasHTML) {
+            return `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ciudad</th>
+                            <th>Temperatura (°C)</th>
+                            <th>Humedad (%)</th>
+                            <th>Ruido</th>
+                            <th>Nivel de luz</th>
+                            <th>Color de Iluminación</th>
+                        </tr>
+                        <tr class="fila-checkbox">
+                            <td><strong>Mostrar histograma</strong></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="1" data-nombre="Temperatura (°C)" data-max="45"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="2" data-nombre="Humedad (%)" data-max="100"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="3" data-nombre="Ruido (dB)" data-max="250"></td>
+                            <td><input type="checkbox" class="chk-metrica" data-col="4" data-nombre="Nivel de luz (lx)" data-max="255"></td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>${filasHTML}</tbody>
+                </table>
+            `;
+        }
+
+        function formatearTablaConJQuery(selectorContenedor) {
+            const $tabla = $(selectorContenedor).find('table');
+            $tabla.css({ 'width': '100%', 'border-collapse': 'collapse', 'margin-top': '10px', 'text-align': 'center' });
+            $tabla.find('th').css({ 'background-color': '#1f2937', 'color': '#ffffff', 'padding': '12px 8px', 'border': '1px solid #374151' });
+            $tabla.find('tr.fila-checkbox td').css({ 'background-color': '#fef3c7', 'padding': '8px', 'border': '1px solid #d1d5db' });
+            $tabla.find('tbody tr:even').css('background-color', '#f9fafb');
+            $tabla.find('tbody tr:odd').css('background-color', '#ffffff');
+            $tabla.find('tbody td').css({ 'padding': '10px 8px', 'border': '1px solid #e5e7eb' });
+
+            $tabla.find('tbody tr').each(function() {
+                const $celdaColor = $(this).find('td:last');
+                const hex = $celdaColor.text().trim();
+                if (/^[0-9A-Fa-f]{6}$/.test(hex)) {
+                    $celdaColor.html(`<span style="display:inline-block; width:14px; height:14px; background:#${hex}; border:1px solid #333; vertical-align:middle; margin-right:6px;"></span>${hex}`);
+                }
+            });
+        }
+
+        function cargarPagina3XML(callback) {
+            if (xmlCargado) { callback(); return; }
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'datos/pagina3.xml', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    const xmlDoc = xhr.responseXML;
+                    const estaciones = xmlDoc.getElementsByTagName('estacion');
+                    let filasHTML = '';
+
+                    for (let i = 0; i < estaciones.length; i++) {
+                        const ciudad = estaciones[i].getElementsByTagName('ciudad')[0].textContent;
+                        const temp = estaciones[i].getElementsByTagName('temperatura')[0].textContent;
+                        const hum = estaciones[i].getElementsByTagName('humedad')[0].textContent;
+                        const ruido = estaciones[i].getElementsByTagName('ruido')[0].textContent;
+                        const luz = estaciones[i].getElementsByTagName('luz')[0].textContent;
+                        const color = estaciones[i].getElementsByTagName('color')[0].textContent;
+
+                        filasHTML += `<tr><td>${ciudad}</td><td>${temp}</td><td>${hum}</td><td>${ruido}</td><td>${luz}</td><td>${color}</td></tr>`;
+                    }
+
+                    document.getElementById('pagina-3').innerHTML = generarTablaHTML(filasHTML);
+                    xmlCargado = true;
+                    callback();
+                }
+            };
+            xhr.send();
+        }
+
+        function cargarPagina4JSON(callback) {
+            if (jsonCargado) { callback(); return; }
+            $.getJSON('datos/pagina4.json', function(datos) {
+                let filasHTML = '';
+                $.each(datos, function(index, est) {
+                    filasHTML += `<tr>
+                        <td>${est.ciudad}</td>
+                        <td>${est.temperatura}</td>
+                        <td>${est.humedad}</td>
+                        <td>${est.ruido}</td>
+                        <td>${est.luz}</td>
+                        <td>${est.color}</td>
+                    </tr>`;
+                });
+
+                $('#pagina-4').html(generarTablaHTML(filasHTML));
+                jsonCargado = true;
+                callback();
+            });
+        }
+
+        function mostrarPagina(num) {
+            paginaActual = num;
+            $('.pagina-tabla').hide();
+            $('.enlace-pagina').removeClass('activa');
+            $(`.enlace-pagina[data-pag="${num}"]`).addClass('activa');
+
+            $('.chk-metrica').prop('checked', false);
+            $('#histograma').hide();
+
+            const selector = `#pagina-${num}`;
+
+            if (num === 3) {
+                cargarPagina3XML(function() {
+                    $(selector).fadeIn(200);
+                    formatearTablaConJQuery(selector);
+                });
+            } else if (num === 4) {
+                cargarPagina4JSON(function() {
+                    $(selector).fadeIn(200);
+                    formatearTablaConJQuery(selector);
+                });
+            } else {
+                $(selector).fadeIn(200);
+                formatearTablaConJQuery(selector);
+            }
+        }
+
+        $(document).on('change', '.chk-metrica', function() {
+            const $checkboxActual = $(this);
+            const $contenedorPagina = $(`#pagina-${paginaActual}`);
+
+            $contenedorPagina.find('.chk-metrica').not($checkboxActual).prop('checked', false);
+
+            if (!$checkboxActual.is(':checked')) {
+                $('#histograma').slideUp(200);
+                return;
+            }
+
+            const indiceColumna = parseInt($checkboxActual.data('col'));
+            const nombreMetrica = $checkboxActual.data('nombre');
+            const valorMaximo = parseFloat($checkboxActual.data('max'));
+
+            $('#histograma-titulo').text(nombreMetrica);
+            const $cuerpoHistograma = $('#histograma-cuerpo');
+            $cuerpoHistograma.empty();
+
+            $contenedorPagina.find('tbody tr').each(function() {
+                const ciudad = $(this).find('td').eq(0).text();
+                const valor = parseFloat($(this).find('td').eq(indiceColumna).text());
+                const porcentajeAncho = Math.min(100, Math.max(2, (valor / valorMaximo) * 100));
+
+                const filaHTML = `
+                    <div class="fila-histograma">
+                        <div class="etiqueta-ciudad">${ciudad}</div>
+                        <div class="contenedor-barra">
+                            <div class="barra-valor" style="width: ${porcentajeAncho}%;"></div>
+                            <span class="texto-valor">${valor}</span>
+                        </div>
+                    </div>
+                `;
+                $cuerpoHistograma.append(filaHTML);
+            });
+
+            $('#histograma').slideDown(250);
+        });
+
+        $(document).ready(function() {
+            mostrarPagina(1);
+            $('.enlace-pagina').click(function(e) {
+                e.preventDefault();
+                mostrarPagina(parseInt($(this).data('pag')));
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[
+    { "ciudad": "Salamanca", "temperatura": 22, "humedad": 40, "ruido": 100, "luz": 185, "color": "CCCCCC" },
+    { "ciudad": "Santander", "temperatura": 18, "humedad": 82, "ruido": 130, "luz": 125, "color": "0044AA" },
+    { "ciudad": "Segovia", "temperatura": 21, "humedad": 43, "ruido": 90, "luz": 190, "color": "996633" },
+    { "ciudad": "Sevilla", "temperatura": 36, "humedad": 32, "ruido": 195, "luz": 250, "color": "FF2200" },
+    { "ciudad": "Toledo", "temperatura": 28, "humedad": 39, "ruido": 115, "luz": 210, "color": "EEBB00" }
+]

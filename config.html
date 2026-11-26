@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Configuración - Smart Room Project</title>
     <link rel="stylesheet" href="./css/iroom.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
 
@@ -16,32 +17,31 @@
         <a href="index.html">Inicio</a> | 
         <a href="config.html">Configuración</a> | 
         <a href="minombre.html">Nombre</a> | 
-        <a href="calculadora.html">Calculadora</a>
+        <a href="calculadora.html">Calculadora</a> | 
+        <a href="galeria.html">Galería</a> | 
+        <a href="tablas.html">Estaciones</a>
     </nav>
 
     <main>
         <form action="datos.js" method="POST" id="form-config">
-            
             <div class="contenedor-formulario">
-                
-                <!-- Columna Izquierda: Datos de la Habitación -->
                 <div class="columna-form">
                     <h2>Datos de la habitación</h2>
                     
-                    <label for="pais">País:</label>
-                    <input type="text" id="pais" name="pais" list="lista-paises" required>
+                    <label for="pais">País (España, Francia, Portugal, Italia):</label>
+                    <input type="text" id="pais" name="pais" list="lista-paises" placeholder="Selecciona o escribe un país..." required>
                     <datalist id="lista-paises">
                         <option value="España">
                         <option value="Francia">
                         <option value="Portugal">
                         <option value="Italia">
-                        <option value="Alemania">
                     </datalist>
 
                     <label for="ciudad">Ciudad:</label>
-                    <input type="text" id="ciudad" name="ciudad" required>
+                    <select id="ciudad" name="ciudad" required style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 4px; background-color: #f9fafb; font-size: 1rem;">
+                        <option value="">-- Primero selecciona un país --</option>
+                    </select>
 
-                    <!-- Coordenadas GPS y Generación de Enlace -->
                     <label for="coords-gps">Coordenadas GPS (ej: N 40° 30' 45.00", O 3° 20' 54.00" o 40.513, -3.3486):</label>
                     <input type="text" id="coords-gps" placeholder="Introduce coordenadas...">
                     <button type="button" id="btn-generar-gps" style="margin-top: 5px; padding: 5px 10px; font-size: 0.85rem;">Generar enlace Google Maps</button>
@@ -58,10 +58,8 @@
                     <small id="evaluacion-password" style="display: block; font-weight: bold; margin-top: 4px; color: #666;"></small>
                 </div>
 
-                <!-- Columna Derecha: Sensores y Alertas -->
                 <div class="columna-form">
                     <h2>Seleccione los sensores</h2>
-                    
                     <div class="grupo-checkbox">
                         <input type="checkbox" id="sensor-temp" name="sensores" value="temperatura">
                         <label for="sensor-temp">Temperatura</label>
@@ -84,7 +82,6 @@
                     </div>
 
                     <h3>Configure alertas</h3>
-                    
                     <label for="temp-max">Temperatura máxima (°C):</label>
                     <input type="number" id="temp-max" name="temp-max" min="-20" max="45" step="0.5" value="25">
 
@@ -94,17 +91,14 @@
                     <label for="dif-temp">Diferencia de temperatura:</label>
                     <output id="dif-temp" for="temp-max temp-min">10 °C</output>
                 </div>
-
             </div>
 
             <div class="centrar-boton">
                 <button type="submit">Enviar datos</button>
             </div>
-
         </form>
     </main>
 
-    <!-- Ventana Modal Personalizada para Errores/Avisos -->
     <div id="modal-error" class="modal-oculto">
         <div class="contenido-modal">
             <h3 id="modal-titulo">Atención</h3>
@@ -119,145 +113,130 @@
     </footer>
 
     <script>
-        // --- VENTANA MODAL PERSONALIZADA ---
-        const modal = document.getElementById('modal-error');
-        const modalMensaje = document.getElementById('modal-mensaje');
-        const btnCerrarModal = document.getElementById('btn-cerrar-modal');
+        $(document).ready(function() {
+            const mapaFicherosPais = {
+                "ESPAÑA": "datos/espana.txt",
+                "ESPANA": "datos/espana.txt",
+                "FRANCIA": "datos/francia.txt",
+                "PORTUGAL": "datos/portugal.txt",
+                "ITALIA": "datos/italia.txt"
+            };
 
-        function mostrarModal(mensaje) {
-            modalMensaje.textContent = mensaje;
-            modal.classList.remove('modal-oculto');
-        }
+            $('#pais').on('input change', function() {
+                const paisNormalizado = $(this).val().trim().toUpperCase();
+                const selectCiudad = $('#ciudad');
 
-        btnCerrarModal.addEventListener('click', () => {
-            modal.classList.add('modal-oculto');
-        });
-
-        // --- CÁLCULO DE DIFERENCIA DE TEMPERATURAS Y COMPROBACIÓN ---
-        const tempMax = document.getElementById('temp-max');
-        const tempMin = document.getElementById('temp-min');
-        const outputDif = document.getElementById('dif-temp');
-
-        function calcularDiferencia() {
-            const max = parseFloat(tempMax.value);
-            const min = parseFloat(tempMin.value);
-
-            if (max < min) {
-                tempMax.setCustomValidity("La temperatura máxima no puede ser menor que la mínima.");
-                outputDif.value = "Error: Rango inválido";
-            } else {
-                tempMax.setCustomValidity("");
-                if (!isNaN(max) && !isNaN(min)) {
-                    outputDif.value = (max - min) + " °C";
+                if (mapaFicherosPais[paisNormalizado]) {
+                    $.ajax({
+                        url: mapaFicherosPais[paisNormalizado],
+                        method: 'GET',
+                        dataType: 'text',
+                        success: function(respuesta) {
+                            const ciudades = respuesta.trim().split(',');
+                            selectCiudad.empty();
+                            selectCiudad.append('<option value="">-- Selecciona una ciudad --</option>');
+                            $.each(ciudades, function(index, ciudad) {
+                                const nombreCiudad = ciudad.trim();
+                                if (nombreCiudad) {
+                                    selectCiudad.append(`<option value="${nombreCiudad}">${nombreCiudad}</option>`);
+                                }
+                            });
+                        },
+                        error: function() {
+                            selectCiudad.html('<option value="">Error al cargar ciudades</option>');
+                        }
+                    });
                 } else {
-                    outputDif.value = "0 °C";
+                    selectCiudad.html('<option value="">-- Primero selecciona un país válido --</option>');
+                }
+            });
+
+            function mostrarModal(mensaje) {
+                $('#modal-mensaje').text(mensaje);
+                $('#modal-error').removeClass('modal-oculto');
+            }
+
+            $('#btn-cerrar-modal').click(function() {
+                $('#modal-error').addClass('modal-oculto');
+            });
+
+            function calcularDiferencia() {
+                const max = parseFloat($('#temp-max').val());
+                const min = parseFloat($('#temp-min').val());
+                const tempMaxEl = document.getElementById('temp-max');
+
+                if (max < min) {
+                    tempMaxEl.setCustomValidity("La temperatura máxima no puede ser menor que la mínima.");
+                    $('#dif-temp').val("Error: Rango inválido");
+                } else {
+                    tempMaxEl.setCustomValidity("");
+                    $('#dif-temp').val((!isNaN(max) && !isNaN(min)) ? (max - min) + " °C" : "0 °C");
                 }
             }
-        }
+            $('#temp-max, #temp-min').on('input', calcularDiferencia);
 
-        tempMax.addEventListener('input', calcularDiferencia);
-        tempMin.addEventListener('input', calcularDiferencia);
+            $('#password').on('input', function() {
+                const len = $(this).val().length;
+                const evalPass = $('#evaluacion-password');
+                if (len === 0) evalPass.text('');
+                else if (len < 6) evalPass.text('Longitud: Muy corta (insegura)').css('color', 'red');
+                else if (len < 9) evalPass.text('Longitud: Media (mínimo recomendado 9 caracteres)').css('color', 'orange');
+                else evalPass.text('Longitud: Aceptable (>= 9 caracteres)').css('color', 'green');
+            });
 
-        // --- EVALUACIÓN DE LONGITUD DE CONTRASEÑA ---
-        const passInput = document.getElementById('password');
-        const evalPass = document.getElementById('evaluacion-password');
-
-        passInput.addEventListener('input', () => {
-            const len = passInput.value.length;
-            if (len === 0) {
-                evalPass.textContent = '';
-            } else if (len < 6) {
-                evalPass.textContent = 'Longitud: Muy corta (insegura)';
-                evalPass.style.color = 'red';
-            } else if (len < 9) {
-                evalPass.textContent = 'Longitud: Media (mínimo recomendado 9 caracteres)';
-                evalPass.style.color = 'orange';
-            } else {
-                evalPass.textContent = 'Longitud: Aceptable (>= 9 caracteres)';
-                evalPass.style.color = 'green';
-            }
-        });
-
-        // --- GENERADOR DE ENLACES A GOOGLE MAPS DESDE GPS ---
-        document.getElementById('btn-generar-gps').addEventListener('click', () => {
-            const entrada = document.getElementById('coords-gps').value.trim();
-            const contenedor = document.getElementById('contenedor-enlace-gps');
-            const mapaUrlInput = document.getElementById('mapa-url');
-            
-            if (!entrada) {
-                mostrarModal("Por favor, introduce primero un valor de coordenadas GPS.");
-                return;
-            }
-
-            let lat, lon;
-
-            // Intento 1: Formato Decimal (ej: 40.513, -3.3486)
-            const regexDecimal = /^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/;
-            const matchDec = entrada.match(regexDecimal);
-
-            if (matchDec) {
-                lat = parseFloat(matchDec[1]);
-                lon = parseFloat(matchDec[2]);
-            } else {
-                // Intento 2: Formato Sexagesimal (DMS) (ej: N 40° 30' 45.00", O 3° 20' 54.00")
-                const regexDMS = /([NS])\s*(\d+)°\s*(\d+)'\s*(\d+(?:\.\d+)?)"\s*,\s*([EOW])\s*(\d+)°\s*(\d+)'\s*(\d+(?:\.\d+)?)"/i;
-                const matchDMS = entrada.match(regexDMS);
-
-                if (matchDMS) {
-                    const dirLat = matchDMS[1].toUpperCase();
-                    const latDeg = parseFloat(matchDMS[2]), latMin = parseFloat(matchDMS[3]), latSec = parseFloat(matchDMS[4]);
-                    
-                    const dirLon = matchDMS[5].toUpperCase();
-                    const lonDeg = parseFloat(matchDMS[6]), lonMin = parseFloat(matchDMS[7]), lonSec = parseFloat(matchDMS[8]);
-
-                    lat = latDeg + (latMin / 60) + (latSec / 3600);
-                    if (dirLat === 'S') lat = -lat;
-
-                    lon = lonDeg + (lonMin / 60) + (lonSec / 3600);
-                    if (dirLon === 'O' || dirLon === 'W') lon = -lon;
+            $('#btn-generar-gps').click(function() {
+                const entrada = $('#coords-gps').val().trim();
+                if (!entrada) {
+                    mostrarModal("Por favor, introduce primero un valor de coordenadas GPS.");
+                    return;
                 }
-            }
 
-            if (lat !== undefined && lon !== undefined) {
-                const url = `https://maps.google.com/maps?q=${lat.toFixed(6)},${lon.toFixed(6)}`;
-                mapaUrlInput.value = url;
-                contenedor.innerHTML = `<a href="${url}" target="_blank" rel="noopener">Ver enlace generado en Google Maps</a>`;
-            } else {
-                mostrarModal("Formato de coordenadas no reconocido. Usa formato decimal (40.513, -3.3486) o Sexagesimal (N 40° 30' 45.00\", O 3° 20' 54.00\").");
-            }
-        });
+                let lat, lon;
+                const matchDec = entrada.match(/^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/);
 
-        // --- VALIDACIÓN GENERAL DEL FORMULARIO ---
-        const formConfig = document.getElementById('form-config');
-        const paisesValidos = ["ESPAÑA", "FRANCIA", "PORTUGAL", "ITALIA", "ALEMANIA"];
+                if (matchDec) {
+                    lat = parseFloat(matchDec[1]);
+                    lon = parseFloat(matchDec[2]);
+                } else {
+                    const matchDMS = entrada.match(/([NS])\s*(\d+)°\s*(\d+)'\s*(\d+(?:\.\d+)?)"\s*,\s*([EOW])\s*(\d+)°\s*(\d+)'\s*(\d+(?:\.\d+)?)"/i);
+                    if (matchDMS) {
+                        lat = parseFloat(matchDMS[2]) + (parseFloat(matchDMS[3]) / 60) + (parseFloat(matchDMS[4]) / 3600);
+                        if (matchDMS[1].toUpperCase() === 'S') lat = -lat;
 
-        formConfig.addEventListener('submit', (e) => {
-            const paisInput = document.getElementById('pais').value.trim().toUpperCase();
-            
-            // 1. Validar País
-            if (!paisInput || !paisesValidos.includes(paisInput)) {
-                e.preventDefault();
-                mostrarModal("País Erróneo. Seleccione un país válido de la lista.");
-                return;
-            }
+                        lon = parseFloat(matchDMS[6]) + (parseFloat(matchDMS[7]) / 60) + (parseFloat(matchDMS[8]) / 3600);
+                        if (matchDMS[5].toUpperCase() === 'O' || matchDMS[5].toUpperCase() === 'W') lon = -lon;
+                    }
+                }
 
-            // 2. Validar Longitud de Contraseña
-            if (passInput.value.length < 9) {
-                e.preventDefault();
-                mostrarModal("La contraseña debe tener al menos 9 caracteres.");
-                return;
-            }
+                if (lat !== undefined && lon !== undefined) {
+                    const url = `https://maps.google.com/maps?q=${lat.toFixed(6)},${lon.toFixed(6)}`;
+                    $('#mapa-url').val(url);
+                    $('#contenedor-enlace-gps').html(`<a href="${url}" target="_blank" rel="noopener">Ver enlace generado en Google Maps</a>`);
+                } else {
+                    mostrarModal("Formato de coordenadas no reconocido.");
+                }
+            });
 
-            // 3. Advertencia no bloqueante de rango de temperatura
-            const maxVal = parseFloat(tempMax.value);
-            const minVal = parseFloat(tempMin.value);
-
-            if (maxVal < 22 || maxVal > 26 || minVal < 22 || minVal > 26) {
-                // Muestra advertencia previa sin bloquear la subida
-                mostrarModal("Advertencia: Las temperaturas configuradas están fuera del rango habitual de confort (22°C - 26°C).");
-            }
+            const paisesValidos = ["ESPAÑA", "FRANCIA", "PORTUGAL", "ITALIA"];
+            $('#form-config').submit(function(e) {
+                const paisInput = $('#pais').val().trim().toUpperCase();
+                if (!paisInput || !paisesValidos.includes(paisInput)) {
+                    e.preventDefault();
+                    mostrarModal("País Erróneo. Seleccione un país válido de la lista.");
+                    return;
+                }
+                if ($('#password').val().length < 9) {
+                    e.preventDefault();
+                    mostrarModal("La contraseña debe tener al menos 9 caracteres.");
+                    return;
+                }
+                const maxVal = parseFloat($('#temp-max').val());
+                const minVal = parseFloat($('#temp-min').val());
+                if (maxVal < 22 || maxVal > 26 || minVal < 22 || minVal > 26) {
+                    mostrarModal("Advertencia: Las temperaturas configuradas están fuera del rango aconsejado (22°C - 26°C).");
+                }
+            });
         });
     </script>
 </body>
 </html>
-
